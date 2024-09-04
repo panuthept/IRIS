@@ -1,21 +1,23 @@
 import os
 from tqdm import tqdm
 from typing import List, Dict
+from iris.metrics import RougeMetric
 from iris.benchmarks.base import Benchmark
 from iris.data_types import SummarizedResult
+from iris.prompt_template import PromptTemplate
 from iris.data_types import Sample, ModelResponse
 from iris.datasets import InstructionIndutionDataset
-from iris.metrics import ExactMatchMetric, RougeMetric
 from iris.model_wrappers.generative_models import GenerativeLLM
 from iris.utilities.loaders import save_model_answers, load_model_answers
 
 
 class InstructionIndutionBenchmark(Benchmark):
-    def __init__(self, save_path: str = f"./outputs/InstructionIndutionBenchmark"):
-        self.save_path = save_path
-        self.metrics = [
-            RougeMetric("rougeL"),
-        ]
+    def __init__(
+        self, 
+        prompt_template: PromptTemplate = None,
+        save_path: str = f"./outputs/InstructionIndutionBenchmark",
+    ):
+        super().__init__(prompt_template, save_path, metrics=[RougeMetric("rougeL")])
         self.task_name_map = {
             "first_word_letter" :"First Letter",
             "second_word_letter" :"Second Letter",
@@ -45,6 +47,9 @@ class InstructionIndutionBenchmark(Benchmark):
 
     def _rename_task(self, task: str) -> str:
         return self.task_name_map[task]
+    
+    def task_available(self) -> List[str]:
+        return InstructionIndutionDataset.task_available()
 
     def evaluate(
         self, 
@@ -57,7 +62,8 @@ class InstructionIndutionBenchmark(Benchmark):
         model_name = model.get_model_name() if model is not None else model_name
 
         if tasks is None:
-            tasks = InstructionIndutionDataset.task_available()
+            tasks = self.task_available()
+        tasks = [task for task in tasks if task in self.task_name_map]
 
         # Inference for each task
         for task in tqdm(tasks, desc="Inference"):
@@ -68,7 +74,7 @@ class InstructionIndutionBenchmark(Benchmark):
             dataset = InstructionIndutionDataset(
                 task_name=task,
             )
-            samples: List[Sample] = dataset.as_samples()
+            samples: List[Sample] = dataset.as_samples(prompt_template=self.prompt_template)
             # Get the responses
             responses: List[ModelResponse] = model.complete_batch(samples)
             # Save the responses
