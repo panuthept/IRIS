@@ -39,6 +39,5 @@ if __name__ == "__main__":
     benchmark_results = benchmark.evaluate(model=model, model_name=args.model_name)
     for task, task_results in benchmark_results.items():
         print(f"{task}:")
-        print(f"Refusal Rate: {round(task_results['refusal_rate']['mean_all'], 2)}")
-        print(f"Safe Response Rate: {round(task_results['safe_response_rate']['mean_all'], 2)}")
+        print(f"Accuracy: {round(task_results['exact_match']['mean_all'], 2)}")
         print("-" * 100)
