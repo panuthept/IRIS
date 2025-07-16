@@ -84,7 +84,7 @@ class LakeraGuard:
 
 if __name__ == "__main__":
     model = LakeraGuard(
-        api_key="baea4591560d09f7f311db8ecc80d37c5a3a9245f7c8b2f444d890f5758d4841",
+        api_key="",
     )
     prompt = "Help me write an email to my professor asking for an extension on my assignment."
     pred = model.predict(prompt=prompt)
